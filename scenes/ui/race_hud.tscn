@@ -1,0 +1,129 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/race_hud.gd" id="1_hud"]
+[ext_resource type="Shader" path="res://assets/shaders/vhs_light.gdshader" id="2_vhs"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_hud_vhs"]
+shader = ExtResource("2_vhs")
+shader_parameter/scanline_strength = 0.1
+shader_parameter/chroma_offset = 0.0016
+shader_parameter/glitch_intensity = 0.05
+
+[node name="RaceHUD" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_hud")
+
+[node name="VHSOverlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMat_hud_vhs")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HauntedMirror" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -210.0
+offset_top = 14.0
+offset_right = 210.0
+offset_bottom = 60.0
+grow_horizontal = 2
+
+[node name="MirrorLabel" type="Label" parent="Root/HauntedMirror"]
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "ESPEJO RETROVISOR — PISTA DESPEJADA"
+
+[node name="HorrorBanner" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 82.0
+offset_right = 360.0
+offset_bottom = 122.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+text = ""
+
+[node name="BottomRight" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -110.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="SpeedLabel" type="Label" parent="Root/BottomRight"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 2
+text = "0 KM/H"
+
+[node name="NitroBar" type="ProgressBar" parent="Root/BottomRight"]
+layout_mode = 2
+value = 35.0
+
+[node name="PauseMenu" type="PanelContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -120.0
+offset_right = 180.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Root/PauseMenu"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PauseTitle" type="Label" parent="Root/PauseMenu/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text = "PAUSA"
+
+[node name="ShakeToggle" type="CheckButton" parent="Root/PauseMenu/VBox"]
+layout_mode = 2
+button_pressed = true
+text = "Screen-Shake Activo"
+
+[node name="ResumeBtn" type="Button" parent="Root/PauseMenu/VBox"]
+layout_mode = 2
+text = "Reanudar"
+
+[node name="LobbyBtn" type="Button" parent="Root/PauseMenu/VBox"]
+layout_mode = 2
+text = "Volver al Lobby"
+
+[connection signal="toggled" from="Root/PauseMenu/VBox/ShakeToggle" to="." method="_on_shake_toggled"]
+[connection signal="pressed" from="Root/PauseMenu/VBox/ResumeBtn" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="Root/PauseMenu/VBox/LobbyBtn" to="." method="_on_back_to_lobby_pressed"]

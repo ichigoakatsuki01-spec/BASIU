@@ -1,0 +1,122 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/track/track_manager.gd" id="1_track"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/player_car.tscn" id="2_car"]
+[ext_resource type="PackedScene" path="res://scenes/ui/race_hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/ai_horror/devourer_monster.gd" id="4_devourer"]
+[ext_resource type="Script" path="res://scripts/ai_horror/malakor_boss.gd" id="5_malakor"]
+
+[sub_resource type="Environment" id="Env_necro"]
+background_mode = 1
+background_color = Color(0.03, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.2, 0.24, 0.36, 1)
+ambient_light_energy = 0.85
+fog_enabled = true
+fog_light_color = Color(0.08, 0.09, 0.16, 1)
+fog_density = 0.008
+
+[sub_resource type="StandardMaterial3D" id="Mat_asphalt"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_road"]
+material = SubResource("Mat_asphalt")
+size = Vector3(26, 0.5, 420)
+
+[sub_resource type="BoxShape3D" id="BoxShape_road"]
+size = Vector3(26, 0.5, 420)
+
+[sub_resource type="StandardMaterial3D" id="Mat_offtrack"]
+albedo_color = Color(0.07, 0.05, 0.09, 1)
+roughness = 0.96
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+material = SubResource("Mat_offtrack")
+size = Vector3(160, 0.4, 520)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground"]
+size = Vector3(160, 0.4, 520)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ramp"]
+albedo_color = Color(0.65, 0.25, 0.1, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_ramp"]
+material = SubResource("Mat_ramp")
+size = Vector3(12, 0.6, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape_trigger"]
+size = Vector3(12, 4, 6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_portal"]
+albedo_color = Color(0.85, 0.1, 0.95, 1)
+emission_enabled = true
+emission = Color(0.85, 0.1, 0.95, 1)
+emission_energy_multiplier = 2.4
+
+[node name="TrackNecroHighway" type="Node3D"]
+script = ExtResource("1_track")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_necro")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 40, 0)
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 1.15
+
+[node name="OfftrackGround" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, -180)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="OfftrackGround"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OfftrackGround"]
+shape = SubResource("BoxShape_ground")
+
+[node name="MainRoad" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -180)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MainRoad"]
+mesh = SubResource("BoxMesh_road")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MainRoad"]
+shape = SubResource("BoxShape_road")
+
+[node name="BrokenRoadRamp" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -95)
+
+[node name="RampVisual" type="MeshInstance3D" parent="BrokenRoadRamp"]
+transform = Transform3D(1, 0, 0, 0, 0.927184, 0.374607, 0, -0.374607, 0.927184, 0, 0.2, 0)
+mesh = SubResource("BoxMesh_ramp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BrokenRoadRamp"]
+shape = SubResource("BoxShape_trigger")
+
+[node name="UnderworldPortal" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -195)
+
+[node name="PortalRing" type="CSGTorus3D" parent="UnderworldPortal"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 2, 0)
+inner_radius = 4.2
+outer_radius = 5.4
+material = SubResource("Mat_portal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UnderworldPortal"]
+shape = SubResource("BoxShape_trigger")
+
+[node name="PlayerCar" parent="." instance=ExtResource("2_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+
+[node name="DevourerMonster" type="Node3D" parent="."]
+script = ExtResource("4_devourer")
+
+[node name="MalakorBoss" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -42)
+script = ExtResource("5_malakor")
+
+[node name="RaceHUD" parent="." instance=ExtResource("3_hud")]
+
+[connection signal="body_entered" from="BrokenRoadRamp" to="." method="_on_broken_ramp_body_entered"]
+[connection signal="body_entered" from="UnderworldPortal" to="." method="_on_underworld_portal_body_entered"]

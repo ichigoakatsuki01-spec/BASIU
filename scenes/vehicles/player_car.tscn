@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/arcade_car_controller.gd" id="1_car"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(2.1, 1.0, 4.4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_chassis"]
+albedo_color = Color(0.75, 0.07, 0.14, 1)
+metallic = 0.72
+roughness = 0.25
+
+[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+material = SubResource("Mat_chassis")
+size = Vector3(2.0, 0.7, 4.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_cabin"]
+albedo_color = Color(0.08, 0.1, 0.15, 1)
+metallic = 0.85
+roughness = 0.12
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+material = SubResource("Mat_cabin")
+size = Vector3(1.65, 0.52, 2.0)
+
+[node name="PlayerCar" type="CharacterBody3D"]
+script = ExtResource("1_car")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="ChassisVisual" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="ChassisVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("BoxMesh_chassis")
+
+[node name="CabinMesh" type="MeshInstance3D" parent="ChassisVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.15)
+mesh = SubResource("BoxMesh_cabin")
+
+[node name="HeadlightLeft" type="SpotLight3D" parent="ChassisVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.6, -2.1)
+light_color = Color(1, 0.92, 0.8, 1)
+light_energy = 2.8
+spot_range = 36.0
+spot_angle = 32.0
+
+[node name="HeadlightRight" type="SpotLight3D" parent="ChassisVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.6, -2.1)
+light_color = Color(1, 0.92, 0.8, 1)
+light_energy = 2.8
+spot_range = 36.0
+spot_angle = 32.0
+
+[node name="CameraRig" type="Node3D" parent="."]
+
+[node name="ChaseCamera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 3.1, 7.2)
+current = true
+fov = 72.0
+far = 320.0
